@@ -1,0 +1,39 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Studio Six</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101115;color:#fafafa;font:15px Arial,sans-serif}main{max-width:1160px;margin:auto;padding:0 4% 40px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{height:80px;border-bottom:1px solid #32343b}strong{font-size:20px;letter-spacing:-1px}b,i{color:var(--a)}i{font-size:26px}small,label,nav,footer{font:12px monospace;color:#abb0bc;letter-spacing:1px}nav{margin:22px 0 48px;overflow:auto}a{color:inherit;text-decoration:none;padding:10px;white-space:nowrap}a:hover,.on{background:#292b32;color:var(--a);border-radius:8px}h1{font-size:clamp(38px,6vw,74px);letter-spacing:-.055em;margin:10px 0}p{color:#bcc0cc;line-height:1.5;margin:8px 0 24px}section{display:grid;grid-template-columns: .82fr 1.3fr;gap:18px}article,aside{border:1px solid #33353d;background:#1a1c22;border-radius:20px;padding:26px;min-width:0}aside{background:radial-gradient(ellipse at top right,color-mix(in srgb,var(--a) 14%,transparent),transparent 65%),#191b20}input,textarea,select,button{display:block;width:100%;border-radius:9px;border:1px solid #393c46;padding:13px;background:#111318;color:white;font:15px Arial;margin:8px 0 18px}textarea{resize:vertical;line-height:1.5;height:140px}button{background:var(--a);color:#121319;font-weight:bold;cursor:pointer;margin-bottom:0}button:hover{filter:brightness(1.1)}h2{font-size:clamp(26px,4vw,49px);letter-spacing:-.045em;margin:12px 0 20px;overflow-wrap:anywhere}.bar{background:#30323b;height:9px;border-radius:6px;margin:9px 0 18px}.bar div{background:var(--a);height:100%;border-radius:6px}.row{overflow-wrap:anywhere}footer{margin:28px 0}svg{width:100%;margin:15px 0}blockquote{margin:16px 0;padding:14px;border-left:3px solid var(--a);background:#ffffff06;line-height:1.5;overflow-wrap:anywhere} @media(max-width:730px){section{grid-template-columns:1fr}nav{margin-bottom:24px}article,aside{padding:18px}header small{font-size:10px}}
+</style>
+<main><header><strong><i>◩</i> Studio Six</strong><small>VARUNSHARMA06　/　LABS</small></header><nav></nav><small id=tag></small><h1></h1><p id=intro></p><section><article><form></form></article><aside aria-live=polite></aside></section><footer>LOCAL PROCESSING　 /　 Editable examples · No uploads</footer></main>
+<script>
+const catalog=[['query','Sheet Query'],['notes','Note Finder'],['runway','Runway'],['funnel','Flow Lens'],['model','Model Bench'],['forecast','Trendline']]
+const app=['forecast','Trendline','ffda72','TIME SERIES','Fit a linear trend to monthly data and project the next few months.']
+const $=q=>document.querySelector(q),fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:2}),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+function field(label,value,type='number'){
+return '<label>'+label+(type==='area'?'<textarea>'+value+'</textarea>':'<input required type="'+type+'" '+(type==='number'?'min="0" step="any"':'')+' value="'+value+'">')+'</label>'}
+const inputs=()=>field('MONTHLY VALUES · COMMA SEPARATED','120, 185, 152, 241, 210, 287, 320, 305, 394','area')+field('FORECAST MONTHS · 1–12',3)
+function check(ok,msg){if(!ok)throw Error(msg)}
+function bars(rows){
+let max=Math.max(...rows.map(x=>Math.abs(x[1])),1e-20)
+return rows.map(([l,v])=>'<div class=row><span>'+esc(l)+'</span><b>'+fmt(v)+'</b></div><div class=bar><div style="width:'+Math.abs(v)/max*100+'%"></div></div>').join('')}
+function plot(arr,k){
+let lo=Math.min(...arr),hi=Math.max(...arr),points=arr.map((v,i)=>[10+i*480/(arr.length-1),155-140*(v-lo)/(hi-lo||1)])
+return '<svg viewBox="0 0 500 170" role="img" aria-label="Trend chart"><path d="M0 15H500M0 85H500M0 155H500" stroke="#393d46"/><polyline fill="none" stroke="var(--a)" stroke-width="3" points="'+points.slice(0,k).join(' ')+'"/><polyline fill="none" stroke="var(--a)" stroke-width="3" stroke-dasharray="6 5" points="'+points.slice(k-1).join(' ')+'"/>'+points.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="var(--a)"><title>'+fmt(arr[i])+'</title></circle>').join('')+'</svg>'}
+function result(l,v,body){return '<small><b>●</b>　'+esc(l)+'</small><h2>'+esc(v)+'</h2>'+body}
+function num(v){check(v!==''&&Number.isFinite(+v),'Check your numeric values.');return +v}
+function run(x,y,z,q){
+let arr=x.split(',').map(v=>num(v.trim())),n=arr.length
+check(n>=2&&n<=120&&Number.isInteger(y)&&y>=1&&y<=12,'Use 2–120 values and a horizon of 1–12 months.')
+let avg=arr.reduce((a,b)=>a+b)/n,mid=(n-1)/2,slope=arr.reduce((s,v,j)=>s+(j-mid)*(v-avg),0)*12/(n*(n*n-1)),pred=Array.from({length:y},(_,j)=>avg+slope*(n+j-mid))
+return result('NEXT MONTH',fmt(pred[0]),plot(arr.concat(pred),n)+'<p>Solid · actual　 /　 Dashed · linear estimate</p>'+bars(pred.map((v,j)=>['Month '+(n+j+1),v]))+'<small>Assumes a constant trend. No seasonal adjustment.</small>')}
+function render(){
+const i=5,[slug,name,color,cat,desc]=app
+document.title=name+' · Studio Six'
+document.body.style.setProperty('--a','#'+color)
+$('nav').innerHTML=catalog.map(([id,title],j)=>'<a class="'+(i===j?'on':'')+'" href="https://varunsharma06.github.io/Varunsharma06/#'+id+'">'+title+'</a>').join('')
+$('#tag').textContent='0'+(i+1)+'　/　'+cat
+$('h1').textContent=name
+$('#intro').textContent=desc
+$('form').innerHTML=inputs()+'<button>'+['Run query','Find passages','Calculate runway','Analyze funnel','Evaluate model','Forecast'][i]+'　↗</button>'
+$('form').onsubmit=e=>{e.preventDefault();try{$('aside').innerHTML=run(...Array.from($('form').elements).slice(0,-1).map(el=>el.type==='number'?+el.value:el.value.trim()))}catch(err){$('aside').textContent=err.message}}
+$('form').requestSubmit()}
+render()
+</script></html>
